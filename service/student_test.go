@@ -291,11 +291,6 @@ func TestStudentService_Update_Success(t *testing.T) {
 
 	inputUpdate := model.Student{Name: "Andika", Age: 24}
 
-	// expectedSave := []model.Student{
-	// 	{ID: 1, Name: "Andi", Age: 22},
-	// 	{ID: 2, Name: "Rudi", Age: 25},
-	// }
-
 	repo.On("GetAll").Return(initialData, nil).Once()
 	repo.On("SaveAll", mock.Anything).Return(nil).Once()
 
@@ -304,6 +299,25 @@ func TestStudentService_Update_Success(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, "Andika", result.Name)
 	assert.Equal(t, 1, result.ID)
+
+	repo.AssertExpectations(t)
+}
+
+func TestStudentService_Update_NotFound(t *testing.T) {
+	svc, repo := newTestService()
+
+	initialData := []model.Student{
+		{ID: 1, Name: "Andi", Age: 20},
+	}
+
+	inputUpdate := model.Student{Name: "Budiman", Age: 24}
+
+	repo.On("GetAll").Return(initialData, nil).Once()
+
+	_, err := svc.Update(99, inputUpdate)
+
+	assert.Error(t, err)
+	assert.Equal(t, utils.ErrNotFound, err)
 
 	repo.AssertExpectations(t)
 }
